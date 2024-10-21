@@ -243,15 +243,18 @@ exports.combineAllApi = async (req, res) => {
     const months = req.params.month * 1;
     const api1 = `http://localhost:4000/api/v1/store/monthly-stat-pie/${months}`;
     const api2 = `http://localhost:4000/api/v1/store/monthly-plan/${months}`;
+    const api3 = `http://localhost:4000/api/v1/store/barChartApi/${months}`;
 
-    const [response1, response2] = await Promise.all([
+    const [response1, response2,response3] = await Promise.all([
       axios.get(api1),
       axios.get(api2),
+      axios.get(api3),
     ]);
 
     const combinedData = {
       api1Data: response1.data,
       api2Data: response2.data,
+      api3Data: response3.data,
     };
 
     res.status(200).json({
