@@ -23,6 +23,9 @@ export const App = () => {
   const [monthName, setmonthName] = useState(["March"]);
   // const [months, setMonths] = useState([]);
   // const [loading, setLoading] = useState(true);
+  const [data, setData] = useState([]);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
   const [error, setError] = useState(null);
   const [selectedValue, setSelectedValue] = useState("3");
   const handleChange = (event) => {
@@ -34,7 +37,24 @@ export const App = () => {
   // const api1 = `http://localhost:4000/api/v1/store/monthly-stat-pie/${months}`;
   // const api2 = `http://localhost:4000/api/v1/store/monthly-plan/${months}`;
   // const api3 = `http://localhost:4000/api/v1/store/barChartApi/03`;
-
+  const fetchData = async (page, limit) => {
+       axios.get( `http://localhost:4000/api/v1/store`, {
+        params: {
+          page: page,   // Query parameter for the page
+          limit: limit, // Query parameter for the number of items per page
+        }
+      }).then((response) => {
+        setData(response.data.data.data);
+        console.log(data);
+      })
+      .catch((error) => {
+        setError(error);
+        console.log(error);
+      });
+  };
+  useEffect(() => {
+    fetchData(page, limit);
+  }, [page, limit]);
   useEffect(() => {
     axios
       .get(`http://localhost:4000/api/v1/store/barChartApi/${selectedValue}`)
@@ -51,6 +71,17 @@ export const App = () => {
       )
       .then((response) => {
         setPieData(response.data.data.plan);       
+      })
+      .catch((error) => {
+        setError(error);
+        console.log(error);
+      });
+      axios
+      .get(
+        `http://localhost:4000/api/v1/store/monthly/${selectedValue}`
+      )
+      .then((response) => {
+        setData(response.data.data.plan);       
       })
       .catch((error) => {
         setError(error);
@@ -86,35 +117,41 @@ export const App = () => {
           </select>
           {selectedValue && <p>You selected: Month {selectedValue}</p>}
         </div>
-        {/* <table class="table">
+        <table class="table">
           <thead>
             <tr>
-              <th scope="col">#</th>
-              <th scope="col">First</th>
-              <th scope="col">Last</th>
-              <th scope="col">Handle</th>
+              <th scope="col">title</th>
+              <th scope="col">price</th>
+              <th scope="col">description</th>
+              <th scope="col">category</th>
+              <th scope="col">image</th>
+              <th scope="col">sold</th>
+              <th scope="col">dateOfSale</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <th scope="row">1</th>
-              <td>Mark</td>
-              <td>Otto</td>
-              <td>@mdo</td>
-            </tr>
-            <tr>
-              <th scope="row">2</th>
-              <td>Jacob</td>
-              <td>Thornton</td>
-              <td>@fat</td>
-            </tr>
-            <tr>
-              <th scope="row">3</th>
-              <td colspan="2">Larry the Bird</td>
-              <td>@twitter</td>
-            </tr>
+            {data.map(i=>(
+              <tr key={i._id}>
+              <td>{i.title}</td>
+              <td>{i.price}</td>
+              <td>{i.description}</td>
+              <td>{i.category}</td>
+              <td><a href={i.image} target="_blank">image!</a></td>
+              <td>{i.sold}</td>
+              <td>{i.dateOfSale}</td>
+              </tr>
+
+            ))}
           </tbody>
-        </table> */}
+        </table>
+        <button  class="btn btn-primary"onClick={() => setPage(page - 1)} disabled={page === 1}>
+        Previous
+      </button>
+      &nbsp;
+      <button class="btn btn-primary" onClick={() => setPage(page + 1)}disabled={page === 7}>
+        Next
+      </button>
+      <br></br>
       </div>
       <div className="dataCard revenueCard">
         <Bar

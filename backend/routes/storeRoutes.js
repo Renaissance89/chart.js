@@ -12,6 +12,7 @@ router
   router.route('/monthly-stat-pie/:month').get(storeController.getMonthlyStatForPie);
   router.route('/combineAllApi/:month').get(storeController.combineAllApi);
   router.route('/barChartApi/:month').get(storeController.barChartApi);
+  router.route('/monthly/:month').get(storeController.getMonthlyDetails);
 
 
   

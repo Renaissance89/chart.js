@@ -239,6 +239,53 @@ exports.getMonthlyPlan = async (req, res) => {
   }
 };
 
+exports.getMonthlyDetails = async (req, res) => {
+  //data for monthly values
+  try {
+    const months = req.params.month * 1; // 2021
+    const plan = await Store.aggregate([
+      {
+        $addFields: {
+          saleDate: {
+            $dateFromString: {
+              dateString: "$dateOfSale", // Assuming the field is 'dateOfSale'
+              // format: "%Y-%m-%d"  // Format of the date string (optional)
+            },
+          },
+        },
+      },
+      {
+        $addFields: {
+          month: { $month: "$saleDate" },
+        },
+      },
+      {
+        $match: {
+          month: {
+            $eq: months,
+          },
+        },
+      }
+
+      // {
+      //   $sort: { "_id.month": 1 }  // Sort the results by year and month
+      // }
+    ]);
+    res.status(200).json({
+      status: "success",
+      length: plan.length,
+      data: {
+        plan,
+      },
+    });
+  } catch (err) {
+    res.status(404).json({
+      status: "fail",
+      message: err,
+    });
+  }
+};
+
 exports.combineAllApi = async (req, res) => {
   try {
     const months = req.params.month * 1;
