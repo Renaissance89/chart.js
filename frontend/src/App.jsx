@@ -20,14 +20,15 @@ defaults.plugins.title.color = "black";
 export const App = () => {
   const [barData, setBarData] = useState([]);
   const [pieData, setPieData] = useState([]);
-  const [monthName, setmonthName] = useState(["March"]);
+  const [monthName, setmonthName] = useState("March");
   // const [months, setMonths] = useState([]);
   // const [loading, setLoading] = useState(true);
+//  const [selectedOption, setSelectedOption] = useState('March');
   const [data, setData] = useState([]);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
   const [error, setError] = useState(null);
-  const [selectedValue, setSelectedValue] = useState("3");
+  const [selectedValue, setSelectedValue] = useState("03");
   const handleChange = (event) => {
     setSelectedValue(event.target.value);
     setmonthName(event.target.options[event.target.selectedIndex].text)
@@ -102,7 +103,7 @@ export const App = () => {
             value={selectedValue}
             onChange={handleChange}
           >
-            <option value="01" name="January">January</option>
+            <option value="01">January</option>
             <option value="02">February</option>
             <option value="03">March</option>
             <option value="04">April</option>
@@ -115,7 +116,7 @@ export const App = () => {
             <option value="11">November</option>
             <option value="12">December</option>
           </select>
-          {selectedValue && <p>You selected: Month {selectedValue}</p>}
+          {selectedValue && <p>You selected: Month {monthName}</p>}
         </div>
         <table class="table">
           <thead>
