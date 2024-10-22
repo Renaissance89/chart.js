@@ -89,6 +89,7 @@ exports.getMonthlyStatForPie = async (req, res) => {
   try {
     const months = req.params.month * 1; // 2021
     const plan = await Store.aggregate([
+
       {
         $addFields: {
           saleDate: {
@@ -111,51 +112,51 @@ exports.getMonthlyStatForPie = async (req, res) => {
           },
         },
       },
-      {
-        $group: {
-          _id: {
-            month: { $month: "$saleDate" },
-          },
-          totalOrders: { $sum: 1 }, // Count the number of orders for each month
-          totalPrice: { $sum: "$price" },
-          jewelery: {
-            $sum: {
-              $cond: {
-                if: { $eq: ["$category", "jewelery"] },
-                then: 1,
-                else: 0,
-              },
-            },
-          },
-          menclothing: {
-            $sum: {
-              $cond: {
-                if: { $eq: ["$category", "men's clothing"] },
-                then: 1,
-                else: 0,
-              },
-            },
-          },
-          electronics: {
-            $sum: {
-              $cond: {
-                if: { $eq: ["$category", "electronics"] },
-                then: 1,
-                else: 0,
-              },
-            },
-          },
-          womenclothing: {
-            $sum: {
-              $cond: {
-                if: { $eq: ["$category", "women's clothing"] },
-                then: 1,
-                else: 0,
-              },
-            },
-          },
-        },
-      },
+      // {
+      //   $group: {
+      //     _id: {
+      //       month: { $month: "$saleDate" },
+      //     },
+      //     totalOrders: { $sum: 1 }, // Count the number of orders for each month
+      //     totalPrice: { $sum: "$price" },
+      //     jewelery: {
+      //       $sum: {
+      //         $cond: {
+      //           if: { $eq: ["$category", "jewelery"] },
+      //           then: 1,
+      //           else: 0,
+      //         },
+      //       },
+      //     },
+      //     menclothing: {
+      //       $sum: {
+      //         $cond: {
+      //           if: { $eq: ["$category", "men's clothing"] },
+      //           then: 1,
+      //           else: 0,
+      //         },
+      //       },
+      //     },
+      //     electronics: {
+      //       $sum: {
+      //         $cond: {
+      //           if: { $eq: ["$category", "electronics"] },
+      //           then: 1,
+      //           else: 0,
+      //         },
+      //       },
+      //     },
+      //     womenclothing: {
+      //       $sum: {
+      //         $cond: {
+      //           if: { $eq: ["$category", "women's clothing"] },
+      //           then: 1,
+      //           else: 0,
+      //         },
+      //       },
+      //     },
+      //   },
+      // },
     ]);
     res.status(200).json({
       status: "success",
