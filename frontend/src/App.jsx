@@ -32,7 +32,6 @@ export const App = () => {
   const handleChange = (event) => {
     setSelectedValue(event.target.value);
     setmonthName(event.target.options[event.target.selectedIndex].text)
-    console.log(event.target.options[event.target.selectedIndex].text);
   };
 
   // const api1 = `http://localhost:4000/api/v1/store/monthly-stat-pie/${months}`;
@@ -46,16 +45,20 @@ export const App = () => {
         }
       }).then((response) => {
         setData(response.data.data.data);
-        console.log(data);
       })
       .catch((error) => {
         setError(error);
-        console.log(error);
       });
   };
   useEffect(() => {
     fetchData(page, limit);
   }, [page, limit]);
+
+  // if(monthName == "All"){
+  //   useEffect(() => {
+  //     fetchData(page, limit);
+  //   }, [page, limit],[]);
+  // }
   useEffect(() => {
     axios
       .get(`http://localhost:4000/api/v1/store/barChartApi/${selectedValue}`)
@@ -64,7 +67,6 @@ export const App = () => {
       })
       .catch((error) => {
         setError(error);
-        console.log(error);
       });
     axios
       .get(
@@ -75,7 +77,6 @@ export const App = () => {
       })
       .catch((error) => {
         setError(error);
-        console.log(error);
       });
       axios
       .get(
@@ -86,7 +87,6 @@ export const App = () => {
       })
       .catch((error) => {
         setError(error);
-        console.log(error);
       });
   }, [selectedValue]);
 
@@ -103,6 +103,7 @@ export const App = () => {
             value={selectedValue}
             onChange={handleChange}
           >
+            <option value="00">All</option>
             <option value="01">January</option>
             <option value="02">February</option>
             <option value="03">March</option>
@@ -138,7 +139,7 @@ export const App = () => {
               <td>{i.description}</td>
               <td>{i.category}</td>
               <td><a href={i.image} target="_blank">image!</a></td>
-              <td>{i.sold}</td>
+              <td>{i.sold?"true":"false"}</td>
               <td>{i.dateOfSale}</td>
               </tr>
 
@@ -154,7 +155,7 @@ export const App = () => {
       </button>
       <br></br>
       </div>
-      <div className="dataCard revenueCard">
+      <div className="dataCard barCard">
         <Bar
           data={{
             labels: barData.map((data) => data._id),

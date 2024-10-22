@@ -23,7 +23,14 @@
 
 .revenueCard {
   width: 92%;
-  overflow: scroll;
+  height: 40rem;
+  overflow-y: scroll;
+  /* overflow: scroll; */
+}
+
+.barCard {
+  width: 92%;
+  height: 25rem;
 }
 
 .customerCard {
