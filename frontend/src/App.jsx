@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useRef} from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Chart as ChartJS, defaults } from "chart.js/auto";
-import { Bar, Doughnut, Line } from "react-chartjs-2";
+import { Bar } from "react-chartjs-2";
 import axios from "axios";
 
 import "./App.css";
 
 // import { DoughnutArray } from "./data/DoughnutArray.js";
-import { barArray } from "./data/barArray.js";
+// import { barArray } from "./data/barArray.js";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 defaults.maintainAspectRatio = false;
@@ -23,7 +23,7 @@ export const App = () => {
   const [monthName, setmonthName] = useState("March");
   // const [months, setMonths] = useState([]);
   // const [loading, setLoading] = useState(true);
-//  const [selectedOption, setSelectedOption] = useState('March');
+  //  const [selectedOption, setSelectedOption] = useState('March');
   const [data, setData] = useState([]);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
@@ -31,34 +31,38 @@ export const App = () => {
   const [selectedValue, setSelectedValue] = useState("03");
   const handleChange = (event) => {
     setSelectedValue(event.target.value);
-    setmonthName(event.target.options[event.target.selectedIndex].text)
+    setmonthName(event.target.options[event.target.selectedIndex].text);
   };
 
   // const api1 = `http://localhost:4000/api/v1/store/monthly-stat-pie/${months}`;
   // const api2 = `http://localhost:4000/api/v1/store/monthly-plan/${months}`;
   // const api3 = `http://localhost:4000/api/v1/store/barChartApi/03`;
-  const fetchData = async (page, limit) => {
-       axios.get( `http://localhost:4000/api/v1/store`, {
-        params: {
-          page: page,   // Query parameter for the page
-          limit: limit, // Query parameter for the number of items per page
-        }
-      }).then((response) => {
-        setData(response.data.data.data);
-      })
-      .catch((error) => {
-        setError(error);
-      });
-  };
-  useEffect(() => {
-    fetchData(page, limit);
-  }, [page, limit]);
 
-  // if(monthName == "All"){
-  //   useEffect(() => {
-  //     fetchData(page, limit);
-  //   }, [page, limit],[]);
+ 
+  // const fetchData =  (page, limit) => {
+  //   axios
+  //     .get(`http://localhost:4000/api/v1/store`, {
+  //       params: {
+  //         page: page, // Query parameter for the page
+  //         limit: limit, // Query parameter for the number of items per page
+  //       },
+  //     })
+  //     .then((response) => {
+  //       setData(response.data.data.data);
+  //       console.log(data);
+  //     })
+  //     .catch((error) => {
+  //       setError(error);
+  //     });    
   // }
+  // if(monthName == "All"){
+  //   fetchData(page,limit);
+  // }
+  
+
+  // useEffect(() => {
+    
+  // }, [page, limit]);
   useEffect(() => {
     axios
       .get(`http://localhost:4000/api/v1/store/barChartApi/${selectedValue}`)
@@ -69,26 +73,40 @@ export const App = () => {
         setError(error);
       });
     axios
-      .get(
-        `http://localhost:4000/api/v1/store/monthly-stat/${selectedValue}`
-      )
+      .get(`http://localhost:4000/api/v1/store/monthly-stat/${selectedValue}`)
       .then((response) => {
-        setPieData(response.data.data.plan);       
+        setPieData(response.data.data.plan);
       })
       .catch((error) => {
         setError(error);
       });
-      axios
-      .get(
-        `http://localhost:4000/api/v1/store/monthly/${selectedValue}`
-      )
-      .then((response) => {
-        setData(response.data.data.plan);       
-      })
-      .catch((error) => {
-        setError(error);
-      });
-  }, [selectedValue]);
+      if(monthName !== "All"){
+        
+        axios
+        .get(`http://localhost:4000/api/v1/store/monthly/${selectedValue}`)
+        .then((response) => {
+          setData(response.data.data.plan);
+        })
+        .catch((error) => {
+          setError(error);
+        });
+      }else{        
+        axios
+        .get(`http://localhost:4000/api/v1/store`, {
+          params: {
+            page: page, // Query parameter for the page
+            limit: limit, // Query parameter for the number of items per page
+          },
+        })
+        .then((response) => {
+          setData(response.data.data.data);
+        })
+        .catch((error) => {
+          setError(error);
+        });
+      }
+ 
+  }, [selectedValue, page, limit]);
 
   return (
     <div className="App">
@@ -99,7 +117,6 @@ export const App = () => {
             aria-label=".form-select-lg example"
             name="month"
             id="monthSelect"
-
             value={selectedValue}
             onChange={handleChange}
           >
@@ -117,7 +134,11 @@ export const App = () => {
             <option value="11">November</option>
             <option value="12">December</option>
           </select>
-          {selectedValue && <p>You selected: Month {monthName}</p>}
+          {selectedValue && (
+            <p>
+              You selected: Month {monthName} {selectedValue}
+            </p>
+          )}
         </div>
         <table class="table">
           <thead>
@@ -132,28 +153,45 @@ export const App = () => {
             </tr>
           </thead>
           <tbody>
-            {data.map(i=>(
+            {data.map((i) => (
               <tr key={i._id}>
-              <td>{i.title}</td>
-              <td>{i.price}</td>
-              <td>{i.description}</td>
-              <td>{i.category}</td>
-              <td><a href={i.image} target="_blank">image!</a></td>
-              <td>{i.sold?"true":"false"}</td>
-              <td>{i.dateOfSale}</td>
+                <td>{i.title}</td>
+                <td>{i.price}</td>
+                <td>{i.description}</td>
+                <td>{i.category}</td>
+                <td>
+                  <a href={i.image} target="_blank">
+                    image!
+                  </a>
+                </td>
+                <td>{i.sold ? "true" : "false"}</td>
+                <td>{i.dateOfSale}</td>
               </tr>
-
             ))}
           </tbody>
         </table>
-        <button  class="btn btn-primary"onClick={() => setPage(page - 1)} disabled={page === 1}>
-        Previous
-      </button>
-      &nbsp;
-      <button class="btn btn-primary" onClick={() => setPage(page + 1)}disabled={page === 7}>
-        Next
-      </button>
-      <br></br>
+        <p>
+              Records: {data.length}
+         </p>
+         <p>
+              Page no : {page}
+         </p>
+        <button
+          class="btn btn-primary"
+          onClick={() => setPage(page - 1)}
+          disabled={page === 1 }
+        >
+          Previous
+        </button>
+        &nbsp;
+        <button
+          class="btn btn-primary"
+          onClick={() => setPage(page + 1)}
+          disabled={page === 7}
+        >
+          Next
+        </button>
+        <br></br>
       </div>
       <div className="dataCard barCard">
         <Bar
@@ -189,15 +227,13 @@ export const App = () => {
       <div className="dataCard categoryCard">
         <br></br>
         <span>Statistics: {monthName} </span>
-          {pieData.map(data=>(
-            <ul key={data._id}>
-              <li>Total sale :{data.totalPrice}</li>
-              <li>Total  sold item :{data.totalSoldItems}</li>
-              <li>Total not sold item :{data.totalUnSoldItems}</li>
-            </ul>
-            
-          ))}
-
+        {pieData.map((data) => (
+          <ul key={data._id}>
+            <li>Total sale :{data.totalPrice}</li>
+            <li>Total sold item :{data.totalSoldItems}</li>
+            <li>Total not sold item :{data.totalUnSoldItems}</li>
+          </ul>
+        ))}
       </div>
       {/* <div className="dataCard categoryCard">
         <Doughnut
@@ -231,7 +267,6 @@ export const App = () => {
           }}
         />
       </div> */}
- 
     </div>
   );
 };
