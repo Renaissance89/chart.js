@@ -55,7 +55,9 @@ exports.getMonthlyStat = async (req, res) => {
             month: { $month: "$saleDate" },
           },
           totalOrders: { $sum: 1 }, // Count the number of orders for each month
-          totalPrice: { $sum: "$price" },
+          totalPrice: { $sum:  {
+            $cond: { if: { $eq: ["$sold", true] }, then: "$price", else: 0 },
+          }, },
           totalSoldItems: {
             $sum: {
               $cond: { if: { $eq: ["$sold", true] }, then: 1, else: 0 },
@@ -206,7 +208,9 @@ exports.getMonthlyPlan = async (req, res) => {
             month: { $month: "$saleDate" },
           },
           totalOrders: { $sum: 1 }, // Count the number of orders for each month
-          totalPrice: { $sum: "$price" },
+          totalPrice: { $sum:  {
+              $cond: { if: { $eq: ["$sold", true] }, then: "$price", else: 0 },
+            }, },
           totalSoldItems: {
             $sum: {
               $cond: { if: { $eq: ["$sold", true] }, then: 1, else: 0 },
